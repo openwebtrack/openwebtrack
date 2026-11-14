@@ -2,6 +2,7 @@ import { MailerooClient, EmailAddress } from 'maileroo-sdk';
 import { render } from '@react-email/render';
 import { env } from '$env/dynamic/private';
 import nodemailer from 'nodemailer';
+import type { Transporter } from 'nodemailer';
 import { Resend } from 'resend';
 
 export interface SendEmailOptions {
@@ -23,7 +24,7 @@ const smtpPass = env.SMTP_PASS;
 
 let mailerooClient: MailerooClient | null = null;
 let resendClient: Resend | null = null;
-let smtpTransporter: nodemailer.Transporter | null = null;
+let smtpTransporter: Transporter | null = null;
 
 const getMailerooClient = (): MailerooClient => {
 	if (!mailerooClient) mailerooClient = new MailerooClient(mailerooApiKey);
@@ -35,7 +36,7 @@ const getResendClient = (): Resend => {
 	return resendClient;
 };
 
-const getSmtpTransporter = (): nodemailer.Transporter => {
+const getSmtpTransporter = (): Transporter => {
 	if (!smtpTransporter) {
 		smtpTransporter = nodemailer.createTransport({
 			host: smtpHost,

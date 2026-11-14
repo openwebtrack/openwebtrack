@@ -7,7 +7,7 @@
 	import { getFlagUrl } from '$lib/utils/icons';
 	import { onMount, onDestroy } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import maplibregl from 'maplibre-gl';
+	import * as maplibregl from 'maplibre-gl';
 	import { avatarSrc } from '$lib/utils/avatar';
 
 	interface VisitorItem {

@@ -1,5 +1,13 @@
 [
 	{
+		"version": "2.2.4",
+		"date": "2026-11-14",
+		"changes": [
+			{ "type": "fix", "text": "Updated dependencies to address critical and high security advisories" },
+			{ "type": "improvement", "text": "Updated map, email, MCP, and avatar integrations for the new package versions" }
+		]
+	},
+	{
 		"version": "2.2.3",
 		"date": "2026-10-22",
 		"changes": [

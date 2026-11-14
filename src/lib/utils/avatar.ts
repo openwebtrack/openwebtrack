@@ -1,5 +1,5 @@
 import { createAvatar } from '@dicebear/core';
-import { adventurer } from '@dicebear/collection';
+import * as adventurer from '@dicebear/adventurer';
 
 // Avatars are stored as api.dicebear.com URLs. Loading many of them at once hits the
 // public API rate limit and some images fail, so render them locally instead.

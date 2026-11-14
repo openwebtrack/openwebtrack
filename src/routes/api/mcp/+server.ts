@@ -57,7 +57,7 @@ const handler = withMcpAuth(
 					annotations: { readOnlyHint: true }
 				},
 				async (_args, extra) => {
-					return textResult(await listWebsites(extra.authInfo!.clientId));
+					return textResult(await listWebsites(extra.http!.authInfo!.clientId));
 				}
 			);
 
@@ -71,7 +71,7 @@ const handler = withMcpAuth(
 				},
 				async ({ websiteId, startDate, endDate }, extra) => {
 					try {
-						const site = await withWebsite(extra.authInfo!.clientId, websiteId);
+						const site = await withWebsite(extra.http!.authInfo!.clientId, websiteId);
 						const range = dateRange(startDate, endDate, site.timezone);
 						const sessionWhere = and(eq(analyticsSession.websiteId, site.id), gte(analyticsSession.startedAt, range.start), lte(analyticsSession.startedAt, range.end));
 						const pageWhere = and(eq(pageview.websiteId, site.id), gte(pageview.timestamp, range.start), lte(pageview.timestamp, range.end));
@@ -121,7 +121,7 @@ const handler = withMcpAuth(
 				},
 				async ({ websiteId, dimension, startDate, endDate, limit }, extra) => {
 					try {
-						const site = await withWebsite(extra.authInfo!.clientId, websiteId);
+						const site = await withWebsite(extra.http!.authInfo!.clientId, websiteId);
 						const range = dateRange(startDate, endDate, site.timezone);
 						const take = toolLimit(limit);
 						const sessionWhere = and(eq(analyticsSession.websiteId, site.id), gte(analyticsSession.startedAt, range.start), lte(analyticsSession.startedAt, range.end));
@@ -212,7 +212,7 @@ const handler = withMcpAuth(
 				},
 				async ({ websiteId, dataset, startDate, endDate, limit }, extra) => {
 					try {
-						const site = await withWebsite(extra.authInfo!.clientId, websiteId);
+						const site = await withWebsite(extra.http!.authInfo!.clientId, websiteId);
 						const range = dateRange(startDate, endDate, site.timezone);
 						const take = toolLimit(limit);
 						const sessionWhere = and(eq(analyticsSession.websiteId, site.id), gte(analyticsSession.startedAt, range.start), lte(analyticsSession.startedAt, range.end));
@@ -280,8 +280,7 @@ const handler = withMcpAuth(
 				}
 			);
 		},
-		{ serverInfo: { name: 'OpenWebTrack', version: '0.1.6' }, instructions: 'Use list_websites first, then pass a returned websiteId to analytics tools.' },
-		{ basePath: '/api', disableSse: true, verboseLogs: true, maxDuration: 60, sessionIdGenerator: undefined }
+		{ serverInfo: { name: 'OpenWebTrack', version: '0.1.6' }, instructions: 'Use list_websites first, then pass a returned websiteId to analytics tools.', verboseLogs: true }
 	),
 	async (_request, bearerToken) => {
 		const userId = await authenticateMcpKey(bearerToken);
