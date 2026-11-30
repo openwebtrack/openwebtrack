@@ -3,6 +3,8 @@ import { classifyCrawler, crawlerAgents } from '$lib/crawler-analytics';
 import { buildCrawlerReport, DAY, websiteHostname, websiteHostnames } from './crawler-report';
 
 const API = 'https://api.cloudflare.com/client/v4';
+const analyticsAccessError = 'Cloudflare denied access to Analytics. Under Specified Domains, grant Analytics Read as well as Zone Read for this domain.';
+const cloudflareErrors = z.object({ errors: z.array(z.object({ message: z.string() })).nullish() });
 const limitsSchema = z.object({
 	enabled: z.boolean(),
 	maxDuration: z.number().int().positive(),
@@ -28,10 +30,25 @@ async function requestCloudflare(apiToken: string, path: string, body?: unknown,
 	} catch {
 		throw new CloudflareCrawlerError('Cloudflare did not respond. Try again.');
 	}
-	if (response.status === 401 || response.status === 403) throw new CloudflareCrawlerError('Cloudflare denied access. Check the zone ID and token permissions.');
 	if (response.status === 429) throw new CloudflareCrawlerError('Cloudflare rate limited the request. Try again in a few minutes.');
+	const payload: unknown = await response.json().catch(() => null);
+	if (path === '/graphql') {
+		const messages = cloudflareErrors.safeParse(payload).data?.errors?.map(({ message }) => message) ?? [];
+		if (messages.some((message) => /does not have access to the (path|field)/i.test(message))) {
+			throw new CloudflareCrawlerError('Cloudflare does not expose the HTTP request analytics needed for this zone.');
+		}
+		if (response.status === 401 || response.status === 403 || messages.some((message) => /not authorized|unauthorized|permission denied|forbidden/i.test(message))) {
+			throw new CloudflareCrawlerError(analyticsAccessError);
+		}
+		if (messages.length) {
+			const ray = response.headers.get('cf-ray');
+			const reference = ray && /^[a-z0-9-]{1,48}$/i.test(ray) ? ` Cloudflare reference: ${ray}.` : '';
+			throw new CloudflareCrawlerError(`Cloudflare rejected the Analytics query.${reference} Try again or use the Server proxy source.`);
+		}
+	}
+	if (response.status === 401 || response.status === 403) throw new CloudflareCrawlerError('Cloudflare denied access. Check the zone ID and token permissions.');
 	if (!response.ok) throw new CloudflareCrawlerError('Cloudflare could not complete the request.');
-	return response.json();
+	return payload;
 }
 
 async function queryZone(connection: Pick<Connection, 'apiToken' | 'zoneId'>, query: string, variables: Record<string, unknown> = {}, signal?: AbortSignal) {
@@ -41,12 +58,14 @@ async function queryZone(connection: Pick<Connection, 'apiToken' | 'zoneId'>, qu
 			data: z
 				.object({ viewer: z.object({ zones: z.array(z.unknown()).nullable() }).nullable() })
 				.nullable()
-				.optional(),
-			errors: z.array(z.unknown()).nullable().optional()
+				.optional()
 		})
 		.safeParse(raw);
-	if (!result.success || result.data.errors?.length || !result.data.data?.viewer?.zones?.[0]) {
-		throw new CloudflareCrawlerError('Cloudflare Analytics did not return this zone. Check the token permissions and try again.');
+	if (!result.success || !result.data.data?.viewer) {
+		throw new CloudflareCrawlerError('Cloudflare returned an invalid Analytics response. Try again.');
+	}
+	if (!result.data.data.viewer.zones?.[0]) {
+		throw new CloudflareCrawlerError(analyticsAccessError);
 	}
 	return result.data.data.viewer.zones[0];
 }

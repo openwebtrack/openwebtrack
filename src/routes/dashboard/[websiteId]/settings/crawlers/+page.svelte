@@ -54,7 +54,10 @@ export const config = {
 	<Card.Root>
 		<Card.Header>
 			<Card.Title>Cloudflare</Card.Title>
-			<Card.Description>Read crawler requests from Cloudflare Analytics for this website.</Card.Description>
+			<Card.Description>
+				Cloudflare Analytics requires your website’s DNS record to be set to Proxied (orange cloud). If it’s set to DNS only, use Server proxy below.
+				<a class="text-primary underline underline-offset-2" href="https://developers.cloudflare.com/dns/proxy-status/" target="_blank" rel="noreferrer">Check proxy status</a>
+			</Card.Description>
 		</Card.Header>
 		<Card.Content class="space-y-4">
 			{#if data.cloudflare}
@@ -78,21 +81,20 @@ export const config = {
 					</li>
 					<li class="pl-1">
 						<strong class="font-medium text-foreground">Create a read-only token.</strong>
-						Select <strong>Create Token → Create Custom Token → Get started</strong>. Name it <strong>OpenWebTrack Crawlers</strong>, then add these two permission rows.
+						Select <strong>Create Token → Start from scratch</strong>. Name it <strong>OpenWebTrack Crawlers</strong>, then add these two policies.
 						<a class="text-primary underline underline-offset-2" href="https://dash.cloudflare.com/?to=/:account/api-tokens" target="_blank" rel="noreferrer">Open Cloudflare API Tokens</a>
 						<ul class="mt-2 list-disc space-y-1 pl-5 font-medium text-foreground">
-							<li>Account → Account Analytics → Read</li>
-							<li>Zone → Zone → Read</li>
+							<li><strong>Entire Account</strong> · Select <strong>Account Analytics Read</strong>.</li>
+							<li><strong>Specified Domains</strong> · Select your domain and both <strong>Analytics Read</strong> and <strong>Zone Read</strong>.</li>
 						</ul>
 						<p class="mt-2">
-							Under <strong>Account Resources</strong>, select your account. Under <strong>Zone Resources</strong>, choose <strong>Include → Specific zone</strong> and select your
-							website. Click <strong>Continue to summary → Create Token</strong>, then copy the token.
+							Save the first policy before adding the second. Click <strong>Continue to summary → Create Token</strong>, then copy the token.
 						</p>
 					</li>
 					<li class="pl-1">
 						<strong class="font-medium text-foreground">Connect your website.</strong>
-						Paste the Zone ID and token below, then select <strong>{data.cloudflare ? 'Update connection' : 'Connect Cloudflare'}</strong>. Return to the website dashboard and open
-						<strong>Crawlers</strong>.
+						Paste the Zone ID and token below, then select <strong>{data.cloudflare ? 'Update connection' : 'Connect Cloudflare'}</strong>. On the website dashboard,
+						<strong>Crawler traffic</strong> is below <strong>Visitors</strong>.
 					</li>
 				</ol>
 			</details>

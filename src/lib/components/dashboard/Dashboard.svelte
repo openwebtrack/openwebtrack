@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Lightbulb, RefreshCw, Search, Loader2, Users, ChevronDown, Check, Settings, TrendingUp, TrendingDown, Minus, Zap, Target, Sparkles, DollarSign, AlertTriangle, X, Bot } from 'lucide-svelte';
+	import { Lightbulb, RefreshCw, Search, Loader2, Users, ChevronDown, Check, Settings, TrendingUp, TrendingDown, Minus, Zap, Target, Sparkles, DollarSign, AlertTriangle, X } from 'lucide-svelte';
 	import { getBrowserIcon, getOsIcon, getDeviceIcon, getCountryFlag } from '$lib/utils/icons';
 	import { convertCurrencySync } from '$lib/utils/currency';
 	import { goto } from '$app/navigation';
@@ -287,7 +287,6 @@
 	};
 
 	let showGlobe = $state(false);
-	let showCrawlerAnalytics = $state(false);
 	let browserActiveTab = $state(0);
 	let channelActiveTab = $state(0);
 	const keywordsTab = 3;
@@ -846,18 +845,7 @@
 				</svg>
 				Map
 			</Button>
-			{#if !isDemo}
-				<Button variant={showCrawlerAnalytics ? 'secondary' : 'ghost'} aria-expanded={showCrawlerAnalytics} aria-controls={showCrawlerAnalytics ? 'crawler-analytics' : undefined} onclick={() => (showCrawlerAnalytics = !showCrawlerAnalytics)}>
-					<Bot class="size-3.5" /> Crawlers
-				</Button>
-			{/if}
 		</div>
-
-		{#if showCrawlerAnalytics && !isDemo}
-			{#key website.id}
-				<CrawlerAnalytics websiteId={website.id} {startDate} {endDate} {isOwner} />
-			{/key}
-		{/if}
 
 		{#if isLoading && !apiData}
 			<div class="glass-card rounded-2xl p-6">
@@ -1149,6 +1137,11 @@
 					</TabbedCard>
 				</div>
 			</div>
+		{/if}
+		{#if !isDemo}
+			{#key website.id}
+				<CrawlerAnalytics websiteId={website.id} {startDate} {endDate} {isOwner} />
+			{/key}
 		{/if}
 	</main>
 
