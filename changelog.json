@@ -1,5 +1,13 @@
 [
 	{
+		"version": "2.3.0",
+		"date": "2026-11-30",
+		"changes": [
+			{ "type": "feature", "text": "Connect your Google Search Console account and view top search queries in the Keywords tab for each website" },
+			{ "type": "feature", "text": "Use See all in Keywords to search queries and view clicks, impressions, CTR, average position, and clicks from the previous period" }
+		]
+	},
+	{
 		"version": "2.2.4",
 		"date": "2026-11-14",
 		"changes": [
