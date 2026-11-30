@@ -27,6 +27,7 @@
 	import FunnelPanel from './FunnelPanel.svelte';
 	import RealTimeMap from './RealTimeMap.svelte';
 	import KeywordsPanel from './KeywordsPanel.svelte';
+	import type { KeywordReport } from '$lib/search-keywords';
 	import cn from '@/utils/helpers';
 
 	interface Filter {
@@ -290,12 +291,14 @@
 	const keywordsTab = 3;
 	let insightsTab = $derived(isDemo ? 3 : 4);
 	let showingKeywords = $derived(!isDemo && channelActiveTab === keywordsTab);
+	let keywordReport = $state<KeywordReport>();
+	let keywordDetailsOpen = $state(false);
 	let trafficTabs = $derived([
 		'Channel',
 		'Referrer',
 		'Campaign',
-		...(!isDemo ? ['Keywords'] : []),
-		...(insights ? [{ label: 'Insights', badge: 'New' }] : [])
+		...(!isDemo ? [{ label: 'Keywords', badge: 'New' }] : []),
+		...(insights ? ['Insights'] : [])
 	]);
 	let previousTrafficTarget: string | undefined;
 	$effect(() => {
@@ -902,16 +905,20 @@
 					<TabbedCard
 						tabs={trafficTabs}
 						activeTab={channelActiveTab}
-						onTabChange={(i) => (channelActiveTab = i)}
-						onDetails={showingKeywords ? undefined : () => {
-							if (channelActiveTab === 0) openMetricDetails('channels', 'Channels');
+						onTabChange={(i) => {
+							channelActiveTab = i;
+							keywordDetailsOpen = false;
+							keywordReport = undefined;
+						}}
+						onDetails={showingKeywords && keywordReport?.status !== 'ready' ? undefined : () => {
+							if (showingKeywords) keywordDetailsOpen = true;
+							else if (channelActiveTab === 0) openMetricDetails('channels', 'Channels');
 							else if (channelActiveTab === 1) openMetricDetails('referrers', 'Referrers');
 							else if (channelActiveTab === 2) openMetricDetails('campaigns', 'Campaigns');
 							else if (channelActiveTab === insightsTab && insights) openInsightsDetails();
 						}}
 						count={showingKeywords ? null : stats.visitors}
 						class={cn('h-[340px]', channelActiveTab === insightsTab && 'h-[420px]')}
-						contentClass={showingKeywords ? 'py-2 sm:py-2' : undefined}
 					>
 						{#if channelActiveTab === 0}
 							<BarList items={channelData} revenueItems={channelRevenueItems} customerItems={customersByChannel} {websiteCurrency} />
@@ -932,7 +939,15 @@
 								</div>
 							{/if}
 						{:else if showingKeywords}
-							<KeywordsPanel websiteId={website.id} {startDate} {endDate} dateRange={dateRangeValue} actionMessage={keywordsActionMessage} />
+							<KeywordsPanel
+								websiteId={website.id}
+								{startDate}
+								{endDate}
+								dateRange={dateRangeValue}
+								actionMessage={keywordsActionMessage}
+								bind:report={keywordReport}
+								bind:detailsOpen={keywordDetailsOpen}
+							/>
 						{:else if channelActiveTab === insightsTab && insights}
 							<div class="flex flex-col gap-0.5">
 								{#each [{ label: 'Trend', value: trendLabels[insights.trend] || insights.trend, confidence: insights.trendConfidence, icon: insights.trend === 'growing' ? 'trending_up' : insights.trend === 'declining' ? 'trending_down' : insights.trend === 'volatile' ? 'volatile' : 'stable', color: insights.trend === 'growing' ? 'text-green-500' : insights.trend === 'declining' ? 'text-red-500' : insights.trend === 'volatile' ? 'text-yellow-500' : 'text-muted-foreground' }, { label: 'Traffic Source', value: driverLabels[insights.topDriver] || insights.topDriver, confidence: insights.topDriverConfidence, icon: 'target', color: 'text-blue-500' }, { label: 'Quality', value: qualityLabels[insights.quality] || insights.quality, confidence: insights.qualityConfidence, icon: 'sparkles', color: 'text-purple-500' }, { label: 'Revenue', value: revenueTrendLabels[insights.revenueTrend] || insights.revenueTrend, confidence: insights.revenueTrendConfidence, icon: 'dollar', color: 'text-emerald-500' }, { label: 'Opportunity', value: opportunityLabels[insights.opportunity] || insights.opportunity, confidence: insights.opportunityConfidence, icon: 'target', color: 'text-amber-500' }, { label: 'Anomaly', value: insights.anomalyScore > 0.6 ? 'Detected' : 'None', confidence: insights.anomalyScore, icon: insights.anomalyScore > 0.6 ? 'alert' : 'check', color: insights.anomalyScore > 0.6 ? 'text-red-500' : 'text-green-500' }] as insight}

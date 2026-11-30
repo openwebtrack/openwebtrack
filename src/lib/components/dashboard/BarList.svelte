@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { getCurrencySymbol } from '$lib/utils/currency';
 
-	let { items = [], revenueItems = [], customerItems = [], websiteCurrency = 'USD' } = $props();
+	let { items = [], revenueItems = [], customerItems = [], websiteCurrency = 'USD', valueLabel = 'Visitors', showRevenueDetails = true } = $props();
 
 	let currencySymbol = $derived(getCurrencySymbol(websiteCurrency));
 	let isZeroDecimal = $derived(websiteCurrency === 'JPY' || websiteCurrency === 'KRW' || websiteCurrency === 'VND' || websiteCurrency === 'IDR');
 
-	let maxVal = $derived(Math.max(...items.map((i: any) => i.value)));
+	let maxVal = $derived(Math.max(1, ...items.map((i: any) => i.value)));
 	let maxRevenue = $derived(revenueItems.length > 0 ? Math.max(...revenueItems.map((r: any) => r.value)) : 0);
 
 	const getRevenue = (label: string): { value: number; exists: boolean } => {
@@ -93,26 +93,28 @@
 				<div class="flex items-center justify-between gap-4 text-xs text-muted-foreground">
 					<div class="flex items-center gap-2">
 						<div class="h-1.5 w-1.5 rounded-full bg-primary"></div>
-						<span>Visitors</span>
+						<span>{valueLabel}</span>
 					</div>
-					<span class="font-medium tabular-nums text-foreground">{formatVisitors(item.value)}</span>
+					<span class="font-medium text-foreground tabular-nums">{formatVisitors(item.value)}</span>
 				</div>
-				<div class="flex items-center justify-between gap-4 text-xs text-muted-foreground">
-					<div class="flex items-center gap-2">
-						<div class="h-1.5 w-1.5 rounded-full bg-[#60a5fa]"></div>
-						<span>Revenue</span>
+				{#if showRevenueDetails}
+					<div class="flex items-center justify-between gap-4 text-xs text-muted-foreground">
+						<div class="flex items-center gap-2">
+							<div class="h-1.5 w-1.5 rounded-full bg-[#60a5fa]"></div>
+							<span>Revenue</span>
+						</div>
+						<span class="font-medium text-foreground tabular-nums">{formatRevenue(revenue.value ?? 0)}</span>
 					</div>
-					<span class="font-medium tabular-nums text-foreground">{formatRevenue(revenue.value ?? 0)}</span>
-				</div>
 
-				<div class="mt-1 flex items-center justify-between gap-4 border-t border-border pt-1.5 text-xs text-muted-foreground">
-					<span>Rev / Visitor</span>
-					<span class="font-medium tabular-nums text-foreground">{formatRevPerVisitor(revenue.value ?? 0, item.value)}</span>
-				</div>
-				<div class="flex items-center justify-between gap-4 text-xs text-muted-foreground">
-					<span>Conv. rate</span>
-					<span class="font-medium tabular-nums text-foreground">{formatConversionRate(getCustomers(item.label), item.value)}</span>
-				</div>
+					<div class="mt-1 flex items-center justify-between gap-4 border-t border-border pt-1.5 text-xs text-muted-foreground">
+						<span>Rev / Visitor</span>
+						<span class="font-medium text-foreground tabular-nums">{formatRevPerVisitor(revenue.value ?? 0, item.value)}</span>
+					</div>
+					<div class="flex items-center justify-between gap-4 text-xs text-muted-foreground">
+						<span>Conv. rate</span>
+						<span class="font-medium text-foreground tabular-nums">{formatConversionRate(getCustomers(item.label), item.value)}</span>
+					</div>
+				{/if}
 			</div>
 		</div>
 	{/if}
@@ -138,12 +140,12 @@
 			{/if}
 
 			<div class="relative z-10 flex w-full items-center justify-between px-3">
-				<div class="flex items-center gap-2 min-w-0">
+				<div class="flex min-w-0 items-center gap-2">
 					{#if item.icon}
 						<img src={item.icon} alt="" class="h-3.5 w-3.5 shrink-0 rounded-sm object-contain" />
 					{/if}
 					<span class="truncate text-xs font-medium text-foreground">
-						{#if item.label.startsWith('?')}
+						{#if !item.plainLabel && item.label.startsWith('?')}
 							<span class="opacity-50">?</span>
 							{#each formatLabel(item.label) as param, i}
 								{#if i > 0}<span class="opacity-50">&amp;</span>{/if}
@@ -154,11 +156,11 @@
 						{/if}
 					</span>
 				</div>
-				<div class="flex items-center gap-2.5 shrink-0">
+				<div class="flex shrink-0 items-center gap-2.5">
 					{#if hasRevenue && revenue.value > 0}
-						<span class="text-[10px] tabular-nums text-[#60a5fa]/70">{formatRevenue(revenue.value)}</span>
+						<span class="text-[10px] text-[#60a5fa]/70 tabular-nums">{formatRevenue(revenue.value)}</span>
 					{/if}
-					<span class="text-xs tabular-nums text-muted-foreground">{formatVisitors(item.value)}</span>
+					<span class="text-xs text-muted-foreground tabular-nums">{formatVisitors(item.value)}<span class="sr-only"> {valueLabel.toLowerCase()}</span></span>
 				</div>
 			</div>
 		</div>

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
-	import { cn } from '$lib/utils/helpers';
 	import { Scan } from 'lucide-svelte';
 	import { tick } from 'svelte';
 	import type { Snippet } from 'svelte';
@@ -19,10 +18,9 @@
 		children?: Snippet;
 		headerRight?: Snippet;
 		class?: string;
-		contentClass?: string;
 	}
 
-	let { tabs = [], activeTab = 0, onTabChange = () => {}, onDetails, count = null, children, headerRight, class: className = '', contentClass }: Props = $props();
+	let { tabs = [], activeTab = 0, onTabChange = () => {}, onDetails, count = null, children, headerRight, class: className = '' }: Props = $props();
 
 	let tabsViewport = $state<HTMLDivElement | null>(null);
 
@@ -91,7 +89,7 @@
 		</div>
 
 		<!-- Inner content area – grey inset -->
-		<div class={cn('relative flex-1 overflow-y-auto bg-muted/20 p-3 sm:p-4', contentClass)}>
+		<div class="relative flex-1 overflow-y-auto bg-muted/20 p-3 sm:p-4">
 			{#if children}
 				{@render children()}
 			{/if}
