@@ -1,0 +1,152 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
+	import { Input } from '$lib/components/ui/input';
+	import { crawlerAgents } from '$lib/crawler-analytics';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+	let copied = $state('');
+	let endpoint = $derived(`${page.url.origin}/api/v1/${data.website.id}/crawlers`);
+	const agentPattern = crawlerAgents.map(({ agent }) => agent).join('|');
+	let example = $derived(`import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
+
+export function proxy(request: NextRequest, event: NextFetchEvent) {
+  const userAgent = request.headers.get("user-agent") || "";
+  const token = process.env.OPENWEBTRACK_CRAWLER_TOKEN;
+
+  if (token && /(?:^|[^a-z0-9-])(?:${agentPattern})(?![a-z0-9-])/i.test(userAgent)) {
+    const url = request.nextUrl.origin + request.nextUrl.pathname;
+    event.waitUntil(
+      fetch(${JSON.stringify(endpoint)}, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ url, userAgent }),
+        signal: AbortSignal.timeout(3000),
+      }).catch(() => undefined),
+    );
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!api/|_next/|favicon.ico|.*\\\\.(?:css|js|png|jpg|webp|svg|woff2)$).*)"],
+};`);
+
+	async function copy(value: string, label: string) {
+		await navigator.clipboard.writeText(value);
+		copied = label;
+	}
+</script>
+
+<svelte:head>
+	<title>Crawler settings - {data.website.domain}</title>
+</svelte:head>
+
+<div class="space-y-5">
+	<h2 class="text-xl font-semibold">Crawler sources</h2>
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>Cloudflare</Card.Title>
+			<Card.Description>Read crawler requests from Cloudflare Analytics for this website.</Card.Description>
+		</Card.Header>
+		<Card.Content class="space-y-4">
+			{#if data.cloudflare}
+				<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm">
+					<span>Connected to <strong class="font-medium">{data.cloudflare.zoneName}</strong></span>
+					<form method="POST" action="?/disconnect" use:enhance>
+						<Button variant="ghost" size="sm" type="submit">Disconnect</Button>
+					</form>
+				</div>
+			{/if}
+
+			<details open={!data.cloudflare} class="rounded-lg border border-border bg-muted/40 p-3 text-sm">
+				<summary class="cursor-pointer font-medium">How to connect Cloudflare</summary>
+				<ol class="mt-3 list-decimal space-y-3 pl-5 text-muted-foreground">
+					<li class="pl-1">
+						<strong class="font-medium text-foreground">Copy the Zone ID.</strong>
+						Choose your website in Cloudflare, then scroll to <strong>Overview → API</strong> and copy <strong>Zone ID</strong>.
+						<a class="text-primary underline underline-offset-2" href="https://dash.cloudflare.com/?to=/:account/domains/overview" target="_blank" rel="noreferrer"
+							>Open Cloudflare Domains</a
+						>
+					</li>
+					<li class="pl-1">
+						<strong class="font-medium text-foreground">Create a read-only token.</strong>
+						Select <strong>Create Token → Create Custom Token → Get started</strong>. Name it <strong>OpenWebTrack Crawlers</strong>, then add these two permission rows.
+						<a class="text-primary underline underline-offset-2" href="https://dash.cloudflare.com/?to=/:account/api-tokens" target="_blank" rel="noreferrer">Open Cloudflare API Tokens</a>
+						<ul class="mt-2 list-disc space-y-1 pl-5 font-medium text-foreground">
+							<li>Account → Account Analytics → Read</li>
+							<li>Zone → Zone → Read</li>
+						</ul>
+						<p class="mt-2">
+							Under <strong>Account Resources</strong>, select your account. Under <strong>Zone Resources</strong>, choose <strong>Include → Specific zone</strong> and select your
+							website. Click <strong>Continue to summary → Create Token</strong>, then copy the token.
+						</p>
+					</li>
+					<li class="pl-1">
+						<strong class="font-medium text-foreground">Connect your website.</strong>
+						Paste the Zone ID and token below, then select <strong>{data.cloudflare ? 'Update connection' : 'Connect Cloudflare'}</strong>. Return to the website dashboard and open
+						<strong>Crawlers</strong>.
+					</li>
+				</ol>
+			</details>
+
+			<form method="POST" action="?/connect" use:enhance class="space-y-3">
+				<label class="grid gap-1.5 text-sm" for="crawler-zone-id">
+					Zone ID
+					<Input id="crawler-zone-id" name="zoneId" value={data.cloudflare?.zoneId ?? ''} required minlength={32} maxlength={32} autocomplete="off" />
+				</label>
+				<label class="grid gap-1.5 text-sm" for="crawler-api-token">
+					Cloudflare API token
+					<Input id="crawler-api-token" name="apiToken" type="password" required autocomplete="off" placeholder={data.cloudflare ? 'Enter a replacement token' : undefined} />
+				</label>
+				{#if form?.cloudflareError}
+					<p class="text-sm text-destructive" role="alert">{form.cloudflareError}</p>
+				{:else if form?.cloudflareSaved}
+					<p class="text-sm text-muted-foreground" role="status">Cloudflare connection saved.</p>
+				{/if}
+				<Button type="submit" size="sm">{data.cloudflare ? 'Update connection' : 'Connect Cloudflare'}</Button>
+			</form>
+		</Card.Content>
+	</Card.Root>
+
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>Server proxy</Card.Title>
+			<Card.Description>Send crawler requests from your website’s server or middleware.</Card.Description>
+		</Card.Header>
+		<Card.Content class="space-y-4">
+			{#if form?.proxyToken}
+				<div class="space-y-2 rounded-lg border border-border p-3">
+					<p class="text-sm" role="status">Save this token as <code>OPENWEBTRACK_CRAWLER_TOKEN</code> on your server. It is shown once.</p>
+					<div class="flex flex-wrap items-center gap-2">
+						<input readonly aria-label="Crawler token" value={form.proxyToken} class="min-w-0 flex-1 truncate rounded bg-muted p-2 text-xs" />
+						<Button size="sm" variant="outline" onclick={() => copy(form.proxyToken!, 'token')}>{copied === 'token' ? 'Copied' : 'Copy token'}</Button>
+					</div>
+				</div>
+			{/if}
+			<form method="POST" action="?/createToken" use:enhance class="flex flex-wrap gap-2">
+				<Button size="sm" type="submit">{data.proxyEnabled ? 'Rotate token' : 'Create crawler token'}</Button>
+				{#if data.proxyEnabled}
+					<Button size="sm" variant="ghost" type="submit" formaction="?/revokeToken">Revoke token</Button>
+				{/if}
+			</form>
+			{#if data.proxyEnabled}
+				<p class="text-xs text-muted-foreground">Rotating or revoking the token stops requests using the current token.</p>
+			{/if}
+			<div class="space-y-2">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<h3 class="text-sm font-medium">Next.js proxy example</h3>
+					<Button size="sm" variant="outline" onclick={() => copy(example, 'example')}>{copied === 'example' ? 'Copied' : 'Copy snippet'}</Button>
+				</div>
+				<pre class="overflow-x-auto rounded-lg bg-muted p-3 text-xs"><code>{example}</code></pre>
+			</div>
+		</Card.Content>
+	</Card.Root>
+</div>

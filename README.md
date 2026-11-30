@@ -78,6 +78,7 @@ volumes:
 - **Real-Time Map**: Visualize visitors and movements on an interactive globe.
 - **Funnels**: Create custom funnels to analyze user journeys and identify drop-off points.
 - **Google Search Console**: Connect your Google account from **Keywords** in a website's traffic sources card to see top search queries and their clicks, impressions, CTR, and average position.
+- **Crawler traffic**: View requests from search, AI assistant, and training crawlers using Cloudflare Analytics or your site's server proxy.
 
 ### Notifications & Alerts
 
@@ -110,6 +111,15 @@ Configure one Google OAuth web application client for your OpenWebTrack deployme
 2. Add `<ORIGIN>/api/integrations/search-console/callback` as an authorized redirect URI on the OAuth web client. For example, use `https://cloud.openwebtrack.one/api/integrations/search-console/callback` when that is your deployment's origin. [Google's OAuth web server setup](https://developers.google.com/identity/protocols/oauth2/web-server)
 3. Set `SEARCH_CONSOLE_GOOGLE_CLIENT_ID` and `SEARCH_CONSOLE_GOOGLE_CLIENT_SECRET` once in the deployment environment. If both are omitted, OpenWebTrack uses the existing `AUTH_GOOGLE_CLIENT_ID` and `AUTH_GOOGLE_CLIENT_SECRET` pair. Register the callback on whichever client the deployment uses.
 4. Apply the new tables with `npm run db:push` against the deployment database. The Docker entrypoint already runs this command.
+
+## Crawler traffic
+
+Open a website's dashboard and select **Crawlers**. Configure its sources in **Settings → Crawlers**. When both sources are enabled, pick one in the report to avoid counting the same traffic twice. Reports identify known crawlers by their `User-Agent` and show up to 31 days at a time in UTC.
+
+- **Cloudflare** queries live Analytics data for the connected zone. Open **Settings → Crawlers → How to connect Cloudflare** for the step-by-step setup. Copy your **Zone ID** from the domain's **Overview → API** section, then create a custom token with **Account → Account Analytics → Read** and **Zone → Zone → Read**, limited to your account and domain. Paste both values into OpenWebTrack and select **Connect Cloudflare**. Adaptive sampling can make the counts estimates. [Cloudflare Domains](https://dash.cloudflare.com/?to=/:account/domains/overview) · [Cloudflare API Tokens](https://dash.cloudflare.com/?to=/:account/api-tokens)
+- **Server proxy** needs a dedicated token created in **Settings → Crawlers**. Copy the Next.js proxy snippet there, set `OPENWEBTRACK_CRAWLER_TOKEN` in the website server's environment, and deploy. Merge the tracking call into your existing proxy when you have one. On other platforms, send a JSON POST to `/api/v1/<websiteId>/crawlers` with `Authorization: Bearer <crawler-token>` and the body `{"url":"https://example.com/page","userAgent":"<original User-Agent>"}`. Schedule the POST in the background when the runtime supports it. OpenWebTrack stores hourly counts beginning with the first observed request and discards the raw URL and User-Agent.
+
+Apply the new database tables with `npm run db:push` before using this feature. The Docker entrypoint applies the schema on startup.
 
 ## Contributing
 

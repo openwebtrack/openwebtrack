@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Settings, Filter, Users, Database, KeyRound, Grid2x2Plus, CircleDollarSign } from 'lucide-svelte';
+	import { Settings, Filter, Users, Database, KeyRound, Grid2x2Plus, CircleDollarSign, Bot } from 'lucide-svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { page } from '$app/state';
 
@@ -7,15 +7,16 @@
 
 	let website = $derived(data.website);
 
-	const sidebarItems = [
+	const sidebarItems = $derived([
 		{ id: 'general', label: 'General', icon: Settings, href: `/dashboard/${website.id}/settings` },
 		{ id: 'revenue', label: 'Revenue', icon: CircleDollarSign, href: `/dashboard/${website.id}/settings/revenue` },
 		{ id: 'exclusions', label: 'Exclusions', icon: Filter, href: `/dashboard/${website.id}/settings/exclusions` },
 		{ id: 'team', label: 'Team', icon: Users, href: `/dashboard/${website.id}/settings/team` },
 		{ id: 'widgets', label: 'Widgets', icon: Grid2x2Plus, href: `/dashboard/${website.id}/settings/widgets` },
 		{ id: 'api-keys', label: 'API Keys', icon: KeyRound, href: `/dashboard/${website.id}/settings/api-keys` },
+		{ id: 'crawlers', label: 'Crawlers', icon: Bot, href: `/dashboard/${website.id}/settings/crawlers` },
 		{ id: 'data', label: 'Data', icon: Database, href: `/dashboard/${website.id}/settings/data` }
-	];
+	]);
 
 	let currentPath = $derived(page.url.pathname);
 

@@ -1,5 +1,6 @@
 import { pgTable, integer, text, timestamp, jsonb, index, uuid, boolean, primaryKey } from 'drizzle-orm/pg-core';
 import { user } from './auth.schema';
+import type { CrawlerCategory, CrawlerProvider } from '$lib/crawler-analytics';
 
 export const website = pgTable(
 	'website',
@@ -82,6 +83,36 @@ export const searchConsoleProperty = pgTable(
 		siteUrl: text('site_url').notNull()
 	},
 	(table) => [primaryKey({ columns: [table.userId, table.websiteId] }), index('search_console_property_website_idx').on(table.websiteId)]
+);
+
+export const cloudflareCrawlerConnection = pgTable('cloudflare_crawler_connection', {
+	websiteId: uuid('website_id')
+		.primaryKey()
+		.references(() => website.id, { onDelete: 'cascade' }),
+	zoneId: text('zone_id').notNull(),
+	zoneName: text('zone_name').notNull(),
+	encryptedApiToken: text('encrypted_api_token').notNull()
+});
+
+export const proxyCrawlerConnection = pgTable('proxy_crawler_connection', {
+	websiteId: uuid('website_id')
+		.primaryKey()
+		.references(() => website.id, { onDelete: 'cascade' }),
+	tokenHash: text('token_hash').notNull()
+});
+
+export const proxyCrawlerHour = pgTable(
+	'proxy_crawler_hour',
+	{
+		websiteId: uuid('website_id')
+			.notNull()
+			.references(() => website.id, { onDelete: 'cascade' }),
+		hour: timestamp('hour', { withTimezone: true }).notNull(),
+		provider: text('provider').$type<CrawlerProvider>().notNull(),
+		category: text('category').$type<CrawlerCategory>().notNull(),
+		requests: integer('requests').notNull()
+	},
+	(table) => [primaryKey({ columns: [table.websiteId, table.hour, table.provider, table.category] })]
 );
 
 export const visitor = pgTable(

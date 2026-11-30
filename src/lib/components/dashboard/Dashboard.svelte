@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Lightbulb, RefreshCw, Search, Loader2, Users, ChevronDown, Check, Settings, TrendingUp, TrendingDown, Minus, Zap, Target, Sparkles, DollarSign, AlertTriangle, X } from 'lucide-svelte';
+	import { Lightbulb, RefreshCw, Search, Loader2, Users, ChevronDown, Check, Settings, TrendingUp, TrendingDown, Minus, Zap, Target, Sparkles, DollarSign, AlertTriangle, X, Bot } from 'lucide-svelte';
 	import { getBrowserIcon, getOsIcon, getDeviceIcon, getCountryFlag } from '$lib/utils/icons';
 	import { convertCurrencySync } from '$lib/utils/currency';
 	import { goto } from '$app/navigation';
@@ -14,6 +14,7 @@
 	import type { FilterType } from '$lib/components/dashboard/FilterPicker.svelte';
 	import DateRangePicker from '$lib/components/dashboard/DateRangePicker.svelte';
 	import DashboardChart from '$lib/components/dashboard/DashboardChart.svelte';
+	import CrawlerAnalytics from '$lib/components/dashboard/CrawlerAnalytics.svelte';
 	import FilterPicker from '$lib/components/dashboard/FilterPicker.svelte';
 	import DonutChart from '$lib/components/dashboard/DonutChart.svelte';
 	import TabbedCard from '$lib/components/dashboard/TabbedCard.svelte';
@@ -286,6 +287,7 @@
 	};
 
 	let showGlobe = $state(false);
+	let showCrawlerAnalytics = $state(false);
 	let browserActiveTab = $state(0);
 	let channelActiveTab = $state(0);
 	const keywordsTab = 3;
@@ -844,7 +846,18 @@
 				</svg>
 				Map
 			</Button>
+			{#if !isDemo}
+				<Button variant={showCrawlerAnalytics ? 'secondary' : 'ghost'} aria-expanded={showCrawlerAnalytics} aria-controls={showCrawlerAnalytics ? 'crawler-analytics' : undefined} onclick={() => (showCrawlerAnalytics = !showCrawlerAnalytics)}>
+					<Bot class="size-3.5" /> Crawlers
+				</Button>
+			{/if}
 		</div>
+
+		{#if showCrawlerAnalytics && !isDemo}
+			{#key website.id}
+				<CrawlerAnalytics websiteId={website.id} {startDate} {endDate} {isOwner} />
+			{/key}
+		{/if}
 
 		{#if isLoading && !apiData}
 			<div class="glass-card rounded-2xl p-6">
