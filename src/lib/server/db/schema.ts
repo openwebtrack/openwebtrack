@@ -1,4 +1,4 @@
-import { pgTable, integer, text, timestamp, jsonb, index, uuid, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, integer, text, timestamp, jsonb, index, uuid, boolean, primaryKey } from 'drizzle-orm/pg-core';
 import { user } from './auth.schema';
 
 export const website = pgTable(
@@ -61,6 +61,27 @@ export const teamMember = pgTable(
 		createdAt: timestamp('created_at').defaultNow().notNull()
 	},
 	(table) => [index('teamMember_websiteId_idx').on(table.websiteId), index('teamMember_userId_idx').on(table.userId), index('teamMember_website_user_idx').on(table.websiteId, table.userId)]
+);
+
+export const searchConsoleConnection = pgTable('search_console_connection', {
+	userId: text('user_id')
+		.primaryKey()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	encryptedRefreshToken: text('encrypted_refresh_token').notNull()
+});
+
+export const searchConsoleProperty = pgTable(
+	'search_console_property',
+	{
+		userId: text('user_id')
+			.notNull()
+			.references(() => searchConsoleConnection.userId, { onDelete: 'cascade' }),
+		websiteId: uuid('website_id')
+			.notNull()
+			.references(() => website.id, { onDelete: 'cascade' }),
+		siteUrl: text('site_url').notNull()
+	},
+	(table) => [primaryKey({ columns: [table.userId, table.websiteId] }), index('search_console_property_website_idx').on(table.websiteId)]
 );
 
 export const visitor = pgTable(

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
+	import { cn } from '$lib/utils/helpers';
 	import { Scan } from 'lucide-svelte';
 	import { tick } from 'svelte';
 	import type { Snippet } from 'svelte';
@@ -18,9 +19,10 @@
 		children?: Snippet;
 		headerRight?: Snippet;
 		class?: string;
+		contentClass?: string;
 	}
 
-	let { tabs = [], activeTab = 0, onTabChange = () => {}, onDetails, count = null, children, headerRight, class: className = '' }: Props = $props();
+	let { tabs = [], activeTab = 0, onTabChange = () => {}, onDetails, count = null, children, headerRight, class: className = '', contentClass }: Props = $props();
 
 	let tabsViewport = $state<HTMLDivElement | null>(null);
 
@@ -55,7 +57,7 @@
 	<Tabs.Root value={activeTab.toString()} onValueChange={(v) => handleTabChange(parseInt(v))} class="flex h-full min-w-0 flex-col">
 		<!-- Header strip – mini card pattern. Wraps: "See all" drops to its own line when tabs need the full row. -->
 		<div class="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-border px-3 py-2.5 sm:px-4">
-			<div bind:this={tabsViewport} class="flex min-w-fit grow items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+			<div bind:this={tabsViewport} class="relative flex min-w-0 grow items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 				<Tabs.List class="flex w-max items-center gap-0.5 sm:gap-1">
 					{#each tabs as tab, index}
 						<Tabs.Trigger
@@ -89,7 +91,7 @@
 		</div>
 
 		<!-- Inner content area – grey inset -->
-		<div class="relative flex-1 overflow-y-auto bg-muted/20 p-3 sm:p-4">
+		<div class={cn('relative flex-1 overflow-y-auto bg-muted/20 p-3 sm:p-4', contentClass)}>
 			{#if children}
 				{@render children()}
 			{/if}

@@ -26,6 +26,7 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import FunnelPanel from './FunnelPanel.svelte';
 	import RealTimeMap from './RealTimeMap.svelte';
+	import KeywordsPanel from './KeywordsPanel.svelte';
 	import cn from '@/utils/helpers';
 
 	interface Filter {
@@ -210,6 +211,7 @@
 		endDate?: string | null;
 		insights?: InsightData | null;
 		isInsightsLoading?: boolean;
+		keywordsActionMessage?: string;
 	}
 
 	let {
@@ -237,7 +239,8 @@
 		startDate = null,
 		endDate = null,
 		insights = null,
-		isInsightsLoading = false
+		isInsightsLoading = false,
+		keywordsActionMessage
 	}: Props = $props();
 
 	const trendLabels: Record<string, string> = {
@@ -284,6 +287,23 @@
 	let showGlobe = $state(false);
 	let browserActiveTab = $state(0);
 	let channelActiveTab = $state(0);
+	const keywordsTab = 3;
+	let insightsTab = $derived(isDemo ? 3 : 4);
+	let showingKeywords = $derived(!isDemo && channelActiveTab === keywordsTab);
+	let trafficTabs = $derived([
+		'Channel',
+		'Referrer',
+		'Campaign',
+		...(!isDemo ? ['Keywords'] : []),
+		...(insights ? [{ label: 'Insights', badge: 'New' }] : [])
+	]);
+	let previousTrafficTarget: string | undefined;
+	$effect(() => {
+		const requestedTab = $page.url.searchParams.get('traffic');
+		const target = `${website.id}:${requestedTab}`;
+		if (!isDemo && target !== previousTrafficTarget && requestedTab === 'keywords') channelActiveTab = keywordsTab;
+		previousTrafficTarget = target;
+	});
 	let pageActiveTab = $state(1);
 	let mapActiveTab = $state(0);
 	let mainTabActive = $state(0);
@@ -880,17 +900,18 @@
 
 				<div class="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
 					<TabbedCard
-						tabs={insights ? ['Channel', 'Referrer', 'Campaign', { label: 'Insights', badge: 'New' }] : ['Channel', 'Referrer', 'Campaign']}
+						tabs={trafficTabs}
 						activeTab={channelActiveTab}
 						onTabChange={(i) => (channelActiveTab = i)}
-						onDetails={() => {
+						onDetails={showingKeywords ? undefined : () => {
 							if (channelActiveTab === 0) openMetricDetails('channels', 'Channels');
 							else if (channelActiveTab === 1) openMetricDetails('referrers', 'Referrers');
 							else if (channelActiveTab === 2) openMetricDetails('campaigns', 'Campaigns');
-							else if (channelActiveTab === 3 && insights) openInsightsDetails();
+							else if (channelActiveTab === insightsTab && insights) openInsightsDetails();
 						}}
-						count={stats.visitors}
-						class={cn('h-[340px]', channelActiveTab === 3 && 'h-[420px]')}
+						count={showingKeywords ? null : stats.visitors}
+						class={cn('h-[340px]', channelActiveTab === insightsTab && 'h-[420px]')}
+						contentClass={showingKeywords ? 'py-2 sm:py-2' : undefined}
 					>
 						{#if channelActiveTab === 0}
 							<BarList items={channelData} revenueItems={channelRevenueItems} customerItems={customersByChannel} {websiteCurrency} />
@@ -910,7 +931,9 @@
 									<p class="text-sm">No campaign data yet.</p>
 								</div>
 							{/if}
-						{:else if channelActiveTab === 3 && insights}
+						{:else if showingKeywords}
+							<KeywordsPanel websiteId={website.id} {startDate} {endDate} dateRange={dateRangeValue} actionMessage={keywordsActionMessage} />
+						{:else if channelActiveTab === insightsTab && insights}
 							<div class="flex flex-col gap-0.5">
 								{#each [{ label: 'Trend', value: trendLabels[insights.trend] || insights.trend, confidence: insights.trendConfidence, icon: insights.trend === 'growing' ? 'trending_up' : insights.trend === 'declining' ? 'trending_down' : insights.trend === 'volatile' ? 'volatile' : 'stable', color: insights.trend === 'growing' ? 'text-green-500' : insights.trend === 'declining' ? 'text-red-500' : insights.trend === 'volatile' ? 'text-yellow-500' : 'text-muted-foreground' }, { label: 'Traffic Source', value: driverLabels[insights.topDriver] || insights.topDriver, confidence: insights.topDriverConfidence, icon: 'target', color: 'text-blue-500' }, { label: 'Quality', value: qualityLabels[insights.quality] || insights.quality, confidence: insights.qualityConfidence, icon: 'sparkles', color: 'text-purple-500' }, { label: 'Revenue', value: revenueTrendLabels[insights.revenueTrend] || insights.revenueTrend, confidence: insights.revenueTrendConfidence, icon: 'dollar', color: 'text-emerald-500' }, { label: 'Opportunity', value: opportunityLabels[insights.opportunity] || insights.opportunity, confidence: insights.opportunityConfidence, icon: 'target', color: 'text-amber-500' }, { label: 'Anomaly', value: insights.anomalyScore > 0.6 ? 'Detected' : 'None', confidence: insights.anomalyScore, icon: insights.anomalyScore > 0.6 ? 'alert' : 'check', color: insights.anomalyScore > 0.6 ? 'text-red-500' : 'text-green-500' }] as insight}
 									<div class="group relative flex h-8 items-center overflow-hidden rounded-lg transition-colors hover:bg-accent">
@@ -933,7 +956,7 @@
 									<span class="text-[10px] text-muted-foreground/60">Powered by Jev</span>
 								</div>
 							</div>
-						{:else if channelActiveTab === 3 && isInsightsLoading}
+						{:else if channelActiveTab === insightsTab && isInsightsLoading}
 							<div class="flex h-64 items-center justify-center">
 								<Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
 							</div>

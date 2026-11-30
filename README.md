@@ -21,6 +21,8 @@ services:
             - DISABLE_REGISTER=false
             # - AUTH_GOOGLE_CLIENT_ID=
             # - AUTH_GOOGLE_CLIENT_SECRET=
+            # - SEARCH_CONSOLE_GOOGLE_CLIENT_ID=
+            # - SEARCH_CONSOLE_GOOGLE_CLIENT_SECRET=
             # - CRON_SECRET={String} - For weekly summary emails
             # - SENDER_EMAIL=openwebtrack@yourdomain.com - To enable notifications set your email and preferred email provider
             # - RESEND_API_KEY={String}
@@ -75,6 +77,7 @@ volumes:
 - **Revenue Tracking**: Track payments and revenue per country, region, city, page, hostname, device, browser, OS, and referrer source with interactive tooltips showing detailed breakdowns.
 - **Real-Time Map**: Visualize visitors and movements on an interactive globe.
 - **Funnels**: Create custom funnels to analyze user journeys and identify drop-off points.
+- **Google Search Console**: Connect your Google account from **Keywords** in a website's traffic sources card to see top search queries and their clicks, impressions, CTR, and average position.
 
 ### Notifications & Alerts
 
@@ -98,6 +101,15 @@ volumes:
 - **Embeddable Widget**: Embed a customisable real-time visitor counter widget on any webpage or external dashboard.
 - **REST API**: Programmatic access to your analytics data using secure API keys.
 - **MCP Server**: Connect AI assistants through the Model Context Protocol with one account-scoped key for every website you own or that is shared with you.
+
+## Google Search Console setup
+
+Configure one Google OAuth web application client for your OpenWebTrack deployment. Users connect their own Google accounts from **Keywords** in the traffic sources card and grant read-only access in Google. Their connection and property preferences are saved per OpenWebTrack account, including for websites shared with them.
+
+1. Enable the Search Console API and configure the OAuth consent screen with the `https://www.googleapis.com/auth/webmasters.readonly` scope in Google Cloud. For a public cloud deployment, publish the OAuth app and complete any verification Google requires for the scope. [Google's Search Console authorization guide](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing)
+2. Add `<ORIGIN>/api/integrations/search-console/callback` as an authorized redirect URI on the OAuth web client. For example, use `https://cloud.openwebtrack.one/api/integrations/search-console/callback` when that is your deployment's origin. [Google's OAuth web server setup](https://developers.google.com/identity/protocols/oauth2/web-server)
+3. Set `SEARCH_CONSOLE_GOOGLE_CLIENT_ID` and `SEARCH_CONSOLE_GOOGLE_CLIENT_SECRET` once in the deployment environment. If both are omitted, OpenWebTrack uses the existing `AUTH_GOOGLE_CLIENT_ID` and `AUTH_GOOGLE_CLIENT_SECRET` pair. Register the callback on whichever client the deployment uses.
+4. Apply the new tables with `npm run db:push` against the deployment database. The Docker entrypoint already runs this command.
 
 ## Contributing
 

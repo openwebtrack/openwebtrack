@@ -6,11 +6,11 @@ const PREFIX = 'v1';
 
 function getKey(): Buffer {
 	const secret = env.AUTH_SECRET;
-	if (!secret) throw new Error('AUTH_SECRET is required to store Stripe credentials');
+	if (!secret) throw new Error('AUTH_SECRET is required to store encrypted credentials');
 	return createHash('sha256').update(secret).digest();
 }
 
-/** Encrypt a secret (Stripe API key / webhook secret) for DB storage. */
+/** Encrypt a credential for server-side storage. */
 export function encryptSecret(plain: string): string {
 	const key = getKey();
 	const iv = randomBytes(12);

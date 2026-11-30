@@ -15,7 +15,9 @@ const handleBetterAuth: Handle = async ({ event, resolve }) => {
 	const response = await svelteKitHandler({ event, resolve, auth, building });
 
 	response.headers.set('X-Content-Type-Options', 'nosniff');
-	response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+	if (!response.headers.has('Referrer-Policy')) {
+		response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+	}
 
 	// Only the embeddable widget and the demo (on openwebtrack.one) may be framed
 	const { pathname } = event.url;

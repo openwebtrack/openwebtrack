@@ -5,7 +5,7 @@
 	import Dashboard from '$lib/components/dashboard/Dashboard.svelte';
 	import { fetchExchangeRates } from '$lib/utils/currency';
 	import getCountryCode from '$lib/utils/country-mapping';
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import axios from 'axios';
@@ -132,7 +132,7 @@
 		opportunityConfidence: number;
 	}
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: PageProps = $props();
 	let currentWebsiteId = $state<string | null>(null);
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);
@@ -474,6 +474,7 @@
 	{endDate}
 	{insights}
 	{isInsightsLoading}
+	keywordsActionMessage={form?.message}
 />
 
 <svelte:head>
