@@ -1,5 +1,13 @@
 [
 	{
+		"version": "2.4.0",
+		"date": "2026-12-01",
+		"changes": [
+			{ "type": "feature", "text": "Track AI answer fetchers, search indexing bots, and training crawlers in a new dashboard report with per-crawler counts and a time-series chart" },
+			{ "type": "feature", "text": "Set up server-side crawler tracking with the OpenWebTrack SDK and copyable examples for seven frameworks in Settings → Crawlers" }
+		]
+	},
+	{
 		"version": "2.3.0",
 		"date": "2026-11-30",
 		"changes": [
