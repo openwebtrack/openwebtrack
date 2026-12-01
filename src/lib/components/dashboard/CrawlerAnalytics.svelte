@@ -4,7 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Popover from '$lib/components/ui/popover';
 	import * as Tabs from '$lib/components/ui/tabs';
-	import { crawlerCategories, crawlerProviders, crawlerSources, type CrawlerCategory, type CrawlerProvider, type CrawlerReport, type CrawlerSource } from '$lib/crawler-analytics';
+	import { crawlerCategories, crawlerProviders, type CrawlerCategory, type CrawlerProvider, type CrawlerReport } from '$lib/crawler-analytics';
 
 	let {
 		websiteId,
@@ -18,9 +18,8 @@
 		isOwner: boolean;
 	} = $props();
 
-	type Response = { sources: CrawlerSource[]; report: CrawlerReport | null; issue: string | null };
+	type Response = { report: CrawlerReport | null; issue: string | null };
 	let result = $state<Response>();
-	let source = $state<CrawlerSource>();
 	let category = $state<CrawlerCategory>('indexing');
 	let excluded = $state<CrawlerProvider[]>([]);
 	let loadError = $state(false);
@@ -53,7 +52,6 @@
 		const params = new URLSearchParams();
 		if (startDate) params.set('start', startDate);
 		if (endDate) params.set('end', endDate);
-		if (source) params.set('source', source);
 		loading = true;
 		loadError = false;
 		void fetch(`/api/websites/${websiteId}/crawlers?${params}`, { signal: controller.signal })
@@ -106,31 +104,7 @@
 	});
 </script>
 
-<section id="crawler-analytics" aria-labelledby="crawler-title" class="glass-card min-w-0 overflow-hidden rounded-2xl p-4 sm:p-5">
-	<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-		<h2 id="crawler-title" class="text-sm font-semibold">Crawler traffic</h2>
-		<div class="flex flex-wrap items-center gap-2">
-			{#if result && result.sources.length > 1}
-				<select
-					aria-label="Crawler source"
-					value={source && result.sources.includes(source) ? source : (result.report?.source ?? result.sources[0])}
-					onchange={(event) => {
-						source = event.currentTarget.value as CrawlerSource;
-						excluded = [];
-					}}
-					class="h-8 rounded-full border border-border bg-card px-2.5 text-xs text-foreground"
-				>
-					{#each result.sources as option (option)}
-						<option value={option}>{crawlerSources[option]}</option>
-					{/each}
-				</select>
-			{/if}
-			{#if isOwner && result?.sources.length}
-				<Button href="/dashboard/{websiteId}/settings/crawlers" variant="ghost" size="sm">Sources</Button>
-			{/if}
-		</div>
-	</div>
-
+<section id="crawler-analytics" aria-label="Crawler traffic" class="glass-card min-w-0 overflow-hidden rounded-2xl p-4 sm:p-5">
 	{#if loading}
 		<div class="flex h-56 items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
 			<Loader2 class="size-4 animate-spin" /> Loading crawler activity
@@ -143,7 +117,7 @@
 	{:else if !result?.report}
 		<div class="flex h-56 flex-col items-center justify-center gap-3 text-center">
 			<Bot class="size-5 text-muted-foreground" />
-			<p class="text-sm text-muted-foreground">Connect Cloudflare or set up server-side tracking to see crawler activity.</p>
+			<p class="text-sm text-muted-foreground">Set up server-side tracking to see crawler activity.</p>
 			{#if isOwner}
 				<Button href="/dashboard/{websiteId}/settings/crawlers" size="sm">Set up crawler tracking</Button>
 			{/if}
@@ -207,9 +181,8 @@
 				{providers.length ? 'Select at least one crawler to see its activity.' : 'No crawler requests in this category for the available period.'}
 			</p>
 		{/if}
-		<p class="mt-3 text-xs text-muted-foreground">
-			{crawlerSources[report.source]} · UTC · Identified by User-Agent{report.estimated ? ' · Estimated counts' : ''}
-			{#if report.limited}<span class="block">Only part of the selected period or results is available from this source.</span>{/if}
-		</p>
+		{#if report.limited}
+			<p class="mt-3 text-xs text-muted-foreground">Showing the last 31 days of the selected period.</p>
+		{/if}
 	{/if}
 </section>

@@ -15,11 +15,7 @@ export const crawlerProviders = {
 } as const;
 
 export type CrawlerProvider = keyof typeof crawlerProviders;
-export type CrawlerSource = 'cloudflare' | 'proxy';
-
-export const crawlerSources: Record<CrawlerSource, string> = { cloudflare: 'Cloudflare', proxy: 'Server-side tracking' };
-
-export const crawlerAgents = [
+const crawlerAgents = [
 	{ agent: 'Googlebot', provider: 'google', category: 'indexing' },
 	{ agent: 'bingbot', provider: 'bing', category: 'indexing' },
 	{ agent: 'OAI-SearchBot', provider: 'openai', category: 'indexing' },
@@ -43,14 +39,13 @@ export type CrawlerSeries = {
 	counts: number[];
 };
 
-/** Source adapters align their observations with these reporting buckets. */
 export type CrawlerReport = {
-	source: CrawlerSource;
+	source: 'proxy';
 	start: string;
 	end: string;
 	granularity: 'hourly' | 'daily';
 	buckets: string[];
 	series: CrawlerSeries[];
 	limited: boolean;
-	estimated: boolean;
+	estimated: false;
 };

@@ -1,4 +1,4 @@
-import type { CrawlerReport, CrawlerSeries, CrawlerSource } from '$lib/crawler-analytics';
+import type { CrawlerReport, CrawlerSeries } from '$lib/crawler-analytics';
 
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
@@ -14,11 +14,7 @@ export function websiteHostnames(domain: string) {
 
 type Observation = Pick<CrawlerSeries, 'provider' | 'category'> & { time: number; count: number };
 
-export function buildCrawlerReport(
-	source: CrawlerSource,
-	{ start, end, limited = false, estimated = false }: { start: number; end: number; limited?: boolean; estimated?: boolean },
-	observations: Observation[]
-): CrawlerReport {
+export function buildCrawlerReport({ start, end, limited }: { start: number; end: number; limited: boolean }, observations: Observation[]): CrawlerReport {
 	const step = end - start <= 2 * DAY ? HOUR : DAY;
 	const firstBucket = Math.floor(start / step) * step;
 	const size = end > start ? Math.ceil((end - firstBucket) / step) : 0;
@@ -35,13 +31,13 @@ export function buildCrawlerReport(
 		entry.counts[index] += count;
 	}
 	return {
-		source,
+		source: 'proxy',
 		start: new Date(start).toISOString(),
 		end: new Date(end).toISOString(),
 		granularity: step === HOUR ? 'hourly' : 'daily',
 		buckets: Array.from({ length: size }, (_, index) => new Date(firstBucket + index * step).toISOString()),
 		series: [...series.values()],
 		limited,
-		estimated
+		estimated: false
 	};
 }
