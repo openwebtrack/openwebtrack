@@ -10,7 +10,7 @@ Run this in the website project you want to monitor.
 npm install github:openwebtrack/openwebtrack#crawler
 ```
 
-In OpenWebTrack, open the website’s **Settings → Crawlers → Server proxy**. Copy its endpoint and create a crawler token. Keep the token in the website server’s environment as `OPENWEBTRACK_CRAWLER_TOKEN`. Use the website’s **Crawler traffic → Server proxy** report after deployment.
+In OpenWebTrack, open the website’s **Settings → Crawlers → Server proxy** and create a crawler token. Keep the token in the website server’s environment as `OPENWEBTRACK_CRAWLER_TOKEN`. On OpenWebTrack Cloud, set `websiteId` to the UUID shown in the crawler endpoint. The package uses `https://cloud.openwebtrack.one/` to build the collection URL. For a self-hosted instance, set `endpoint` to the full crawler endpoint shown in the card. Use the website’s **Crawler traffic → Server proxy** report after deployment.
 
 ## Install from a local checkout
 
@@ -35,7 +35,7 @@ import { createCrawlerTracker } from '@openwebtrack/crawler';
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 
 const crawler = createCrawlerTracker({
-	endpoint: 'https://analytics.example.com/api/v1/YOUR_WEBSITE_ID/crawlers',
+	websiteId: 'YOUR_WEBSITE_ID',
 	token: process.env.OPENWEBTRACK_CRAWLER_TOKEN
 });
 
@@ -62,7 +62,7 @@ import { createExpressCrawlerMiddleware } from '@openwebtrack/crawler';
 
 app.use(
 	createExpressCrawlerMiddleware({
-		endpoint: 'https://analytics.example.com/api/v1/YOUR_WEBSITE_ID/crawlers',
+		websiteId: 'YOUR_WEBSITE_ID',
 		token: process.env.OPENWEBTRACK_CRAWLER_TOKEN
 	})
 );

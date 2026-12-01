@@ -1,5 +1,7 @@
 import { classifyCrawler } from './agents.js';
 
+const cloudOrigin = 'https://cloud.openwebtrack.one/';
+const websiteIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const ignoredPrefixes = ['/api', '/_next', '/_app', '/assets', '/static', '/.well-known'];
 const assetFile = /\.(?:avif|bmp|css|csv|eot|gif|gz|ico|jpe?g|js|json|map|mjs|mp[34]|ogg|otf|pdf|png|svg|ttf|webm|webp|woff2?|xml|zip)$/i;
 const assetDestinations = new Set(['audio', 'font', 'image', 'manifest', 'script', 'style', 'track', 'video', 'worker']);
@@ -17,8 +19,8 @@ function httpUrl(value) {
 
 /** @param {import('./index.js').CrawlerOptions} options */
 export function createCrawlerTracker(options) {
-	const { endpoint, token, publicOrigin, categories, timeoutMs = 3_000, fetch: send = globalThis.fetch } = options;
-	const collector = httpUrl(endpoint)?.href;
+	const { endpoint, websiteId, token, publicOrigin, categories, timeoutMs = 3_000, fetch: send = globalThis.fetch } = options;
+	const collector = endpoint === undefined && websiteId && websiteIdPattern.test(websiteId) ? new URL(`/api/v1/${websiteId}/crawlers`, cloudOrigin).href : httpUrl(endpoint)?.href;
 	const origin = httpUrl(publicOrigin);
 	const ready = Boolean(token && collector && (publicOrigin === undefined || origin) && Number.isInteger(timeoutMs) && timeoutMs > 0 && timeoutMs <= 2_147_483_647);
 	const enabledCategories = categories && new Set(categories);

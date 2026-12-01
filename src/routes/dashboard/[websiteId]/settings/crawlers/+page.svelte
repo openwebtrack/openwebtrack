@@ -1,43 +1,20 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
+	import CodeBlock from '$lib/components/CodeBlock.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
-	import { crawlerAgents } from '$lib/crawler-analytics';
+	import { getProxyExamples } from './proxy-examples';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	let copied = $state('');
+	const installCommand = 'npm install github:openwebtrack/openwebtrack#crawler';
 	let endpoint = $derived(`${page.url.origin}/api/v1/${data.website.id}/crawlers`);
-	const agentPattern = crawlerAgents.map(({ agent }) => agent).join('|');
-	let example = $derived(`import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
-
-export function proxy(request: NextRequest, event: NextFetchEvent) {
-  const userAgent = request.headers.get("user-agent") || "";
-  const token = process.env.OPENWEBTRACK_CRAWLER_TOKEN;
-
-  if (token && /(?:^|[^a-z0-9-])(?:${agentPattern})(?![a-z0-9-])/i.test(userAgent)) {
-    const url = request.nextUrl.origin + request.nextUrl.pathname;
-    event.waitUntil(
-      fetch(${JSON.stringify(endpoint)}, {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ url, userAgent }),
-        signal: AbortSignal.timeout(3000),
-      }).catch(() => undefined),
-    );
-  }
-
-  return NextResponse.next();
-}
-
-export const config = {
-  matcher: ["/((?!api/|_next/|favicon.ico|.*\\\\.(?:css|js|png|jpg|webp|svg|woff2)$).*)"],
-};`);
+	let examples = $derived(getProxyExamples(endpoint));
+	let activeExample = $state<(typeof examples)[number]['id']>('nextjs');
+	let example = $derived(examples.find(({ id }) => id === activeExample) ?? examples[0]);
 
 	async function copy(value: string, label: string) {
 		await navigator.clipboard.writeText(value);
@@ -121,7 +98,7 @@ export const config = {
 	<Card.Root>
 		<Card.Header>
 			<Card.Title>Server proxy</Card.Title>
-			<Card.Description>Send crawler requests from your website’s server or middleware.</Card.Description>
+			<Card.Description>Install the crawler package on your website’s server and follow the example for your framework.</Card.Description>
 		</Card.Header>
 		<Card.Content class="space-y-4">
 			{#if form?.proxyToken}
@@ -141,18 +118,32 @@ export const config = {
 			</form>
 			{#if data.proxyEnabled}
 				<p class="text-xs text-muted-foreground">Rotating or revoking the token stops requests using the current token.</p>
+			{:else}
+				<p class="text-xs text-muted-foreground">Create a crawler token and add it to your server as <code>OPENWEBTRACK_CRAWLER_TOKEN</code>.</p>
 			{/if}
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<label for="crawler-endpoint" class="text-sm font-medium">Crawler endpoint</label>
 				<Button size="sm" variant="outline" onclick={() => copy(endpoint, 'endpoint')}>{copied === 'endpoint' ? 'Copied' : 'Copy endpoint'}</Button>
 				<Input id="crawler-endpoint" class="w-full font-mono text-xs" value={endpoint} readonly />
 			</div>
-			<div class="space-y-2">
+			<div class="space-y-2 border-t pt-4">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<h3 class="text-sm font-medium">Next.js proxy example</h3>
-					<Button size="sm" variant="outline" onclick={() => copy(example, 'example')}>{copied === 'example' ? 'Copied' : 'Copy snippet'}</Button>
+					<label for="crawler-install" class="text-sm font-medium">Install the package</label>
+					<Button size="sm" variant="outline" onclick={() => copy(installCommand, 'install')}>{copied === 'install' ? 'Copied' : 'Copy command'}</Button>
+					<Input id="crawler-install" class="w-full font-mono text-xs" value={installCommand} readonly />
 				</div>
-				<pre class="overflow-x-auto rounded-lg bg-muted p-3 text-xs"><code>{example}</code></pre>
+				<div class="flex flex-wrap gap-2 pt-2" role="group" aria-label="Framework examples">
+					{#each examples as { id, label } (id)}
+						<Button variant={activeExample === id ? 'secondary' : 'ghost'} size="sm" aria-pressed={activeExample === id} onclick={() => (activeExample = id)}>{label}</Button>
+					{/each}
+				</div>
+				<p class="text-xs text-muted-foreground">
+					<strong class="font-mono font-medium text-foreground">{example.file}</strong> · {example.instructions}
+				</p>
+				{#key example.id}
+					<CodeBlock code={example.code} language={example.language} />
+				{/key}
+				<p class="text-xs text-muted-foreground">After deploying, choose <strong>Server proxy</strong> in your website’s <strong>Crawler traffic</strong> report.</p>
 			</div>
 		</Card.Content>
 	</Card.Root>

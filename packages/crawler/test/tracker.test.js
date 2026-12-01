@@ -4,6 +4,7 @@ import test from 'node:test';
 import { createCrawlerTracker, createExpressCrawlerMiddleware } from '../index.js';
 
 const endpoint = 'https://analytics.example/api/v1/site/crawlers';
+const websiteId = 'c0d94bd0-3574-4c8c-82db-202a2485bb23';
 const token = 'example-token';
 const userAgent = 'Mozilla/5.0 (compatible; GPTBot/1.2)';
 
@@ -16,6 +17,7 @@ test('schedules a single authenticated event and keeps only the public origin an
 	const calls = [];
 	const crawler = createCrawlerTracker({
 		endpoint,
+		websiteId,
 		token,
 		publicOrigin: 'https://example.com',
 		fetch: async (url, init) => {
@@ -38,6 +40,37 @@ test('schedules a single authenticated event and keeps only the public origin an
 	assert.equal(init.redirect, 'error');
 	assert.equal(init.headers.Authorization, `Bearer ${token}`);
 	assert.deepEqual(JSON.parse(init.body), { url: 'https://example.com/hello', userAgent });
+});
+
+test('uses the Cloud collection URL when endpoint is undefined', async () => {
+	const calls = [];
+	const crawler = createCrawlerTracker({
+		endpoint: undefined,
+		websiteId,
+		token,
+		fetch: async (url) => {
+			calls.push(url);
+			return new Response(null, { status: 204 });
+		}
+	});
+	assert.deepEqual(await crawler.track(request()), { outcome: 'accepted', status: 204 });
+	assert.deepEqual(calls, [`https://cloud.openwebtrack.one/api/v1/${websiteId}/crawlers`]);
+});
+
+test('skips tracking when the default route cannot be built or an explicit endpoint is invalid', async () => {
+	for (const options of [{}, { websiteId: '../../wrong' }, { websiteId, endpoint: '' }]) {
+		const calls = [];
+		const crawler = createCrawlerTracker({
+			...options,
+			token,
+			fetch: async (url) => {
+				calls.push(url);
+				return new Response(null, { status: 204 });
+			}
+		});
+		assert.deepEqual(await crawler.track(request()), { outcome: 'skipped' });
+		assert.deepEqual(calls, []);
+	}
 });
 
 test('filters human traffic, excluded categories, write requests and assets before scheduling', () => {

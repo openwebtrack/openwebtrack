@@ -1,8 +1,10 @@
 export type CrawlerCategory = 'answers' | 'indexing' | 'training';
 
 export interface CrawlerOptions {
-	/** Full crawler endpoint from Settings → Crawlers for this site. */
-	endpoint: string;
+	/** Full crawler endpoint. If omitted, the tracker uses OpenWebTrack Cloud and websiteId. */
+	endpoint?: string | undefined;
+	/** Website UUID. Required for the default Cloud endpoint. */
+	websiteId?: string;
 	/** Website crawler token. An empty value disables tracking. */
 	token: string | undefined;
 	/** Public site origin if requests arrive with an internal hostname. */
