@@ -187,6 +187,10 @@
 	box-shadow: var(--shadow-resting);
 }
 
+.dashboard-chart-tooltip {
+	@apply pointer-events-none absolute z-50 min-w-[140px] rounded-xl border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-floating transition-opacity duration-200;
+}
+
 .pill {
 	border-radius: 9999px;
 	font-weight: 500;

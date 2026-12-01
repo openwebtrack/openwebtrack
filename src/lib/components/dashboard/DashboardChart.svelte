@@ -1,15 +1,8 @@
 <script lang="ts">
 	import cn from '@/utils/helpers';
 	import { getCurrencySymbol } from '$lib/utils/currency';
-	import { Tooltip } from 'chart.js';
 	import Chart from 'chart.js/auto';
-
-	Tooltip.positioners.followMouse = function (elements: any, eventPosition: { x: number; y: number }) {
-		return {
-			x: eventPosition.x,
-			y: eventPosition.y
-		};
-	};
+	import { dashboardTooltipPosition } from './chart-tooltip';
 
 	interface TimeSeriesPoint {
 		date: string;
@@ -310,7 +303,7 @@
 					legend: { display: false },
 					tooltip: {
 						enabled: false,
-						position: 'followMouse' as 'nearest',
+						position: dashboardTooltipPosition,
 						external: externalTooltipHandler,
 						callbacks: {
 							label: function (context: any) {
@@ -505,7 +498,7 @@
 		<canvas bind:this={canvas}></canvas>
 		<div
 			bind:this={tooltipEl}
-			class="pointer-events-none absolute z-50 min-w-[140px] rounded-xl border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-floating transition-opacity duration-200"
+			class="dashboard-chart-tooltip"
 			style="opacity: 0; transform: translate(-50%, -100%) translateY(-8px);"
 		></div>
 		{#if !timeSeries || timeSeries.length === 0}
