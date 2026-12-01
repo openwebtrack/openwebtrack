@@ -1,3 +1,5 @@
+export { classifyCrawler, crawlerAgents } from '../../packages/crawler/agents.js';
+
 export const crawlerCategories = [
 	{ id: 'answers', label: 'AI answers' },
 	{ id: 'indexing', label: 'Indexing' },
@@ -19,19 +21,6 @@ export type CrawlerSource = 'cloudflare' | 'proxy';
 
 export const crawlerSources: Record<CrawlerSource, string> = { cloudflare: 'Cloudflare', proxy: 'Server proxy' };
 
-export const crawlerAgents = [
-	{ agent: 'Googlebot', provider: 'google', category: 'indexing' },
-	{ agent: 'bingbot', provider: 'bing', category: 'indexing' },
-	{ agent: 'OAI-SearchBot', provider: 'openai', category: 'indexing' },
-	{ agent: 'ChatGPT-User', provider: 'openai', category: 'answers' },
-	{ agent: 'GPTBot', provider: 'openai', category: 'training' },
-	{ agent: 'PerplexityBot', provider: 'perplexity', category: 'indexing' },
-	{ agent: 'Perplexity-User', provider: 'perplexity', category: 'answers' },
-	{ agent: 'Claude-SearchBot', provider: 'anthropic', category: 'indexing' },
-	{ agent: 'Claude-User', provider: 'anthropic', category: 'answers' },
-	{ agent: 'ClaudeBot', provider: 'anthropic', category: 'training' }
-] as const satisfies readonly { agent: string; provider: CrawlerProvider; category: CrawlerCategory }[];
-
 export type CrawlerSeries = {
 	provider: CrawlerProvider;
 	category: CrawlerCategory;
@@ -49,8 +38,3 @@ export type CrawlerReport = {
 	limited: boolean;
 	estimated: boolean;
 };
-
-export function classifyCrawler(userAgent: string) {
-	const tokens = userAgent.toLowerCase().split(/[^a-z0-9-]+/);
-	return crawlerAgents.find(({ agent }) => tokens.includes(agent.toLowerCase()));
-}

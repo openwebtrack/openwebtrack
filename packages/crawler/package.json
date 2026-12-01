@@ -1,0 +1,32 @@
+{
+	"name": "@openwebtrack/crawler",
+	"version": "0.1.0",
+	"description": "Server-side crawler tracking for OpenWebTrack",
+	"license": "AGPL-3.0-only",
+	"type": "module",
+	"engines": {
+		"node": ">=20.19"
+	},
+	"exports": {
+		".": {
+			"types": "./index.d.ts",
+			"default": "./index.js"
+		}
+	},
+	"files": [
+		"agents.js",
+		"index.js",
+		"index.d.ts"
+	],
+	"scripts": {
+		"test": "node --test"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/openwebtrack/openwebtrack.git",
+		"directory": "packages/crawler"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

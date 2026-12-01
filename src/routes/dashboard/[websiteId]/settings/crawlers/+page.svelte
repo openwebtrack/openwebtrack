@@ -142,6 +142,11 @@ export const config = {
 			{#if data.proxyEnabled}
 				<p class="text-xs text-muted-foreground">Rotating or revoking the token stops requests using the current token.</p>
 			{/if}
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<label for="crawler-endpoint" class="text-sm font-medium">Crawler endpoint</label>
+				<Button size="sm" variant="outline" onclick={() => copy(endpoint, 'endpoint')}>{copied === 'endpoint' ? 'Copied' : 'Copy endpoint'}</Button>
+				<Input id="crawler-endpoint" class="w-full font-mono text-xs" value={endpoint} readonly />
+			</div>
 			<div class="space-y-2">
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<h3 class="text-sm font-medium">Next.js proxy example</h3>
