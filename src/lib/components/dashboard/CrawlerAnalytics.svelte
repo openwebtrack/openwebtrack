@@ -143,7 +143,7 @@
 	{:else if !result?.report}
 		<div class="flex h-56 flex-col items-center justify-center gap-3 text-center">
 			<Bot class="size-5 text-muted-foreground" />
-			<p class="text-sm text-muted-foreground">Connect Cloudflare or your server proxy to see crawler activity.</p>
+			<p class="text-sm text-muted-foreground">Connect Cloudflare or set up server-side tracking to see crawler activity.</p>
 			{#if isOwner}
 				<Button href="/dashboard/{websiteId}/settings/crawlers" size="sm">Set up crawler tracking</Button>
 			{/if}

@@ -5,12 +5,13 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
+	import { crawlerSources } from '$lib/crawler-analytics';
 	import { getProxyExamples } from './proxy-examples';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	let copied = $state('');
-	const installCommand = 'npm install github:openwebtrack/openwebtrack#crawler';
+	const installCommand = 'npm install github:openwebtrack/crawler';
 	let endpoint = $derived(`${page.url.origin}/api/v1/${data.website.id}/crawlers`);
 	let examples = $derived(getProxyExamples(endpoint));
 	let activeExample = $state<(typeof examples)[number]['id']>('nextjs');
@@ -32,7 +33,7 @@
 		<Card.Header>
 			<Card.Title>Cloudflare</Card.Title>
 			<Card.Description>
-				Cloudflare Analytics requires your website’s DNS record to be set to Proxied (orange cloud). If it’s set to DNS only, use Server proxy below.
+				Cloudflare Analytics requires your website’s DNS record to be set to Proxied (orange cloud). If it’s set to DNS only, use {crawlerSources.proxy} below.
 				<a class="text-primary underline underline-offset-2" href="https://developers.cloudflare.com/dns/proxy-status/" target="_blank" rel="noreferrer">Check proxy status</a>
 			</Card.Description>
 		</Card.Header>
@@ -97,7 +98,7 @@
 
 	<Card.Root>
 		<Card.Header>
-			<Card.Title>Server proxy</Card.Title>
+			<Card.Title>{crawlerSources.proxy}</Card.Title>
 			<Card.Description>Install the crawler package on your website’s server and follow the example for your framework.</Card.Description>
 		</Card.Header>
 		<Card.Content class="space-y-4">
@@ -143,7 +144,7 @@
 				{#key example.id}
 					<CodeBlock code={example.code} language={example.language} />
 				{/key}
-				<p class="text-xs text-muted-foreground">After deploying, choose <strong>Server proxy</strong> in your website’s <strong>Crawler traffic</strong> report.</p>
+				<p class="text-xs text-muted-foreground">After deploying, choose <strong>{crawlerSources.proxy}</strong> in your website’s <strong>Crawler traffic</strong> report.</p>
 			</div>
 		</Card.Content>
 	</Card.Root>

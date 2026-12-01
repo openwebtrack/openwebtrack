@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { classifyCrawler, crawlerAgents } from '$lib/crawler-analytics';
+import { classifyCrawler, crawlerAgents, crawlerSources } from '$lib/crawler-analytics';
 import { buildCrawlerReport, DAY, websiteHostname, websiteHostnames } from './crawler-report';
 
 const API = 'https://api.cloudflare.com/client/v4';
@@ -43,7 +43,7 @@ async function requestCloudflare(apiToken: string, path: string, body?: unknown,
 		if (messages.length) {
 			const ray = response.headers.get('cf-ray');
 			const reference = ray && /^[a-z0-9-]{1,48}$/i.test(ray) ? ` Cloudflare reference: ${ray}.` : '';
-			throw new CloudflareCrawlerError(`Cloudflare rejected the Analytics query.${reference} Try again or use the Server proxy source.`);
+			throw new CloudflareCrawlerError(`Cloudflare rejected the Analytics query.${reference} Try again or use ${crawlerSources.proxy}.`);
 		}
 	}
 	if (response.status === 401 || response.status === 403) throw new CloudflareCrawlerError('Cloudflare denied access. Check the zone ID and token permissions.');
